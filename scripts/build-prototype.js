@@ -41,8 +41,7 @@ const modules = fs.readdirSync(path.join(ROOT, 'server'))
     const src = fs.readFileSync(path.join(ROOT, 'server', `${name}.js`), 'utf8');
     return `  './${name}': function (module, exports, require) {\n${src}\n  },`;
   })
-  .join('\n')
-  + `\n  './si-catalog-json': function (module) {\n    module.exports = ${fs.readFileSync(path.join(ROOT, 'assets', 'data', 'show-intro.json'), 'utf8')};\n  },`;
+  .join('\n');
 
 const bundle = `// Automatisch erzeugt von scripts/build-prototype.js – nicht von Hand ändern.
 const cryptoShim = {

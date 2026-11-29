@@ -74,7 +74,7 @@ else __start();
 // --- Seiten (Bildschirme) als srcdoc-Vorlagen --------------------------------
 
 // Schriften (assets/fonts) als data:-URIs in das CSS einbetten.
-const css = (read('assets/css/style.css') + '\n' + read('assets/css/show-intro.css')).replace(/url\(['"]?\.\.\/fonts\/([\w.-]+)['"]?\)/g, (_, name) => `url(data:font/${path.extname(name).slice(1)};base64,${fs.readFileSync(path.join(SRC, 'assets', 'fonts', name)).toString('base64')})`);
+const css = read('assets/css/style.css').replace(/url\(['"]?\.\.\/fonts\/([\w.-]+)['"]?\)/g, (_, name) => `url(data:font/${path.extname(name).slice(1)};base64,${fs.readFileSync(path.join(SRC, 'assets', 'fonts', name)).toString('base64')})`);
 
 // Läuft in jedem Bildschirm vor dessen Code: Seitenwechsel, Links und
 // verschachtelte Bildschirme (Beamer-Vorschau) gehen über die Hauptseite.
@@ -115,7 +115,6 @@ function pageCode(code) {
 function buildPage(file) {
   let html = read(file);
   html = html.replace(/<link rel="stylesheet" href="assets\/css\/style\.css">/, () => `<style>\n${css}\n</style>`);
-  html = html.replace(/\s*<link rel="stylesheet" href="assets\/css\/show-intro\.css">/, '');
   html = html.replace(/<iframe([^>]*?)\ssrc="([^"]+\.html[^"]*)"/g, '<iframe$1 data-page="$2"');
   let entry;
   const inline = html.match(/<script type="module">([\s\S]*?)<\/script>/);

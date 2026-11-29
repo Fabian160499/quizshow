@@ -1,6 +1,6 @@
 'use strict';
 
-// Wo die Show-Daten liegen (Shows, Spiele, hochgeladene Medien, KI-Schlüssel).
+// Wo die Show-Daten liegen (Shows, Spiele, hochgeladene Medien).
 // Seit 18.11.2026 AUSSERHALB des Programmordners: im Benutzerordner unter „Quizshow-Daten“.
 // So kann ein Update (neuen Quizshow-Ordner entpacken, alten ersetzen) nie mehr Daten löschen.
 // Beim ersten Start wird ein vorhandener alter Ordner „data“ im Programmordner dorthin kopiert

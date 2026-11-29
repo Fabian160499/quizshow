@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Wer stiehlt uns die Show – Team</title>
   <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="stylesheet" href="assets/css/show-intro.css">
 </head>
 <body>
   <header class="team-head" id="head">
@@ -24,7 +23,6 @@
     import { syncTimer } from './assets/js/timer-ui.js';
     import { clearAllInkDrafts } from './assets/js/ink.js';
     import { renderPlay, renderFinale } from './assets/js/team-play.js';
-    import { siTeam, siTeamStop } from './assets/js/show-intro.js';
     import { updatePults, resetPultPick } from './assets/js/pults.js';
 
     const params = new URLSearchParams(location.search);
@@ -153,9 +151,7 @@
         clearDraft: () => store(draftKey, null),
       };
       draftKey = null;
-      if (!s.showIntro) siTeamStop();
       if (s.end) parts.push(endPage(s));
-      else if (s.showIntro) parts.push(siTeam(s.showIntro, s.team, s.teams, () => Date.now() + clockOffset));
       else if (s.play) parts.push(...renderPlay(s.play, ui).filter(Boolean));
       else if (s.finale) parts.push(...renderFinale(s.finale, ui).filter(Boolean));
       else if (s.waitKind === 'pause') parts.push(h('div', { class: 'wait' },
@@ -164,8 +160,8 @@
       else parts.push(h('div', { class: 'wait' },
         h('p', { class: 'big' }, 'Gleich geht’s los!'),
         h('p', { class: 'muted' }, 'Wartet auf die Moderation. Dieses Gerät bleibt mit eurem Team verbunden.')));
-      // Pult-Leiste: Punktestand (öffentlich) und Teamauswahl; nicht im Show-Intro und auf der Abschlussseite.
-      updatePults(document.getElementById('pults'), { teams: s.teams, pults: s.pults || null, me: s.team.id, hidden: !!s.showIntro || !!s.end });
+      // Pult-Leiste: Punktestand (öffentlich) und Teamauswahl; nicht auf der Abschlussseite.
+      updatePults(document.getElementById('pults'), { teams: s.teams, pults: s.pults || null, me: s.team.id, hidden: !!s.end });
 
       // 10-Sekunden-Timer: Anzeige oben; bei Ablauf wird jedes beschriebene Feld automatisch abgeschickt.
       syncTimer(s.play ? s.timer || null : null, 'team', {
@@ -175,7 +171,7 @@
       });
 
       // Ein offenes Eingabefeld nicht bei jedem Update neu aufbauen (Fokus/Tastatur bleiben).
-      const key = JSON.stringify([s.team, s.teams, s.game, s.play || null, s.finale || null, s.ranking || null, s.waitKind || null, s.end || null, s.showIntro || null]);
+      const key = JSON.stringify([s.team, s.teams, s.game, s.play || null, s.finale || null, s.ranking || null, s.waitKind || null, s.end || null]);
       if (key === lastRenderKey) return;
       lastRenderKey = key;
       main.replaceChildren(...parts);
