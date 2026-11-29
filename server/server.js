@@ -17,7 +17,7 @@ const DATA_FILE = DATA.file;
 try { require('./data-dir').backupDb(DATA_FILE); } catch (err) { console.warn('  Sicherung beim Start fehlgeschlagen:', err.message); }
 // Spiegel außerhalb des Programmordners: beim Start und alle 5 Minuten (schützt vor Datenverlust bei Updates).
 const mirror = () => { try { require('./data-dir').mirrorSafety(DATA.dir, DATA.safety); } catch (err) { console.warn('  Sicherungskopie fehlgeschlagen:', err.message); } };
-mirror();
+// Erste Sicherungskopie erst nach dem Start (siehe server.listen), damit der Link sofort erscheint.
 setInterval(mirror, 5 * 60 * 1000).unref();
 // Beim Beenden (Fenster schließen, Strg+C) noch einmal spiegeln.
 for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(sig, () => { mirror(); process.exit(0); });
@@ -579,6 +579,7 @@ function lanAddresses() {
 }
 
 server.listen(PORT, () => {
+  setTimeout(mirror, 3000).unref(); // Sicherungskopie im Hintergrund, nicht vor dem Link
   scheduleWake(); // nach einem Neustart laufende Zeitabläufe (Countdowns, Rad-Buzzer) wieder einplanen
   console.log(`„Wer stiehlt uns die Show“ läuft auf http://localhost:${PORT}`);
   // Adressen im WLAN für iPads und Beamer anzeigen.
