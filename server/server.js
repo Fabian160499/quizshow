@@ -11,11 +11,16 @@ const probeLib = require('./probe')(game);
 
 const ROOT = path.join(__dirname, '..');
 const PORT = Number(process.env.PORT) || 3000;
-// Daten liegen außerhalb des Programmordners (Benutzerordner/Quizshow-Daten), siehe data-dir.js.
+// Daten liegen im Programmordner unter „data“, gespiegelt nach Benutzerordner/Quizshow-Sicherung (siehe data-dir.js).
 const DATA = require('./data-dir').resolveDataDir({ root: ROOT });
-const { writeZip, paketEntries } = require('./paket');
 const DATA_FILE = DATA.file;
 try { require('./data-dir').backupDb(DATA_FILE); } catch (err) { console.warn('  Sicherung beim Start fehlgeschlagen:', err.message); }
+// Spiegel außerhalb des Programmordners: beim Start und alle 5 Minuten (schützt vor Datenverlust bei Updates).
+const mirror = () => { try { require('./data-dir').mirrorSafety(DATA.dir, DATA.safety); } catch (err) { console.warn('  Sicherungskopie fehlgeschlagen:', err.message); } };
+mirror();
+setInterval(mirror, 5 * 60 * 1000).unref();
+// Beim Beenden (Fenster schließen, Strg+C) noch einmal spiegeln.
+for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(sig, () => { mirror(); process.exit(0); });
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 // Medien (Intro-Videos) liegen als Dateien neben der Datenbank, nicht im JSON.
 const MEDIA_DIR = process.env.QUIZ_MEDIA_DIR || path.join(path.dirname(DATA_FILE), 'media');
@@ -289,17 +294,6 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && url.pathname === '/api/media') return uploadMedia(req, res);
     if (req.method === 'GET' && url.pathname === '/api/media-list') return listMedia(req, res);
-    // Komplettpaket: Programm + Daten in einer ZIP (für einen anderen Rechner / die Cloud).
-    if (req.method === 'GET' && url.pathname === '/api/paket') {
-      if (!validSession(url.searchParams.get('token'))) return sendJson(res, 401, { error: 'Bitte als Moderation anmelden.' });
-      const d = new Date(); const p2 = (n) => String(n).padStart(2, '0');
-      const name = `Quizshow-komplett-${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}.zip`;
-      let entries;
-      try { entries = paketEntries({ root: ROOT, data: store.data, mediaDir: MEDIA_DIR, now: d }); } catch (err) { return sendJson(res, 500, { error: err.message }); }
-      res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="${name}"`, 'Cache-Control': 'no-store' });
-      writeZip(res, entries).then(() => res.end()).catch((err) => { console.warn('  Komplettpaket:', err.message); res.destroy(); });
-      return;
-    }
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname.startsWith('/media/') && serveMedia(req, res, url.pathname.slice(7))) return;
     // Team-Avatare für die Pult-Leiste: einmal laden, dann aus dem Cache (Version im Link).
     if (req.method === 'GET' && url.pathname.startsWith('/avatar/')) {
@@ -594,6 +588,7 @@ server.listen(PORT, () => {
     for (const a of nets) console.log(`    http://${a}:${PORT}`);
   }
   console.log(`\n  Show-Daten (Shows, Medien, Sicherungen): ${path.dirname(DATA_FILE)}`);
+  if (DATA.safety) console.log(`  Automatische Sicherungskopie: ${DATA.safety}`);
   console.log('\n  Passwort für Regie und Editor: fabian');
   console.log('  Dieses Fenster während der Show offen lassen. Beenden mit Strg+C.\n');
 });

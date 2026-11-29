@@ -13,9 +13,9 @@ Grundlage ist der Masterprompt (Produktspezifikation, Version 1.0).
 4. Das Fenster zeigt die Adressen für iPads und Beamer (z. B. `http://192.168.178.23:3000`).
    Passwort für Regie und Editor: `fabian`. Fenster während der Show offen lassen.
 
-Alle Daten (Shows, Spiele, Medien) liegen **außerhalb** des Programmordners im Benutzerordner unter `Quizshow-Daten` (Mac: `/Users/<Name>/Quizshow-Daten`). Ein Update – neuen Quizshow-Ordner entpacken, alten ersetzen – lässt die Daten deshalb unberührt. Bei jedem Start legt der Server unter `Quizshow-Daten/backups` eine Sicherung der Datenbank an (die letzten 14 bleiben). Ein alter Ordner `data` im Programmordner wird beim ersten Start einmalig dorthin kopiert. Anderer Ort: Umgebungsvariable `QUIZ_DATA_DIR`.
+Alle Daten (Shows, Spiele, Medien) liegen im Programmordner unter `data`. Der ganze Quizshow-Ordner ist damit alles, was man für einen anderen Rechner braucht (z. B. den Ordner in Google Drive legen). Bei jedem Start legt der Server unter `data/backups` eine Sicherung der Datenbank an (die letzten 14 bleiben).
 
-**Auf einen anderen Rechner umziehen:** Im Editor oben „📦 Komplettpaket herunterladen“ klicken. Die ZIP enthält Programm und alle Daten (Shows, Spiele, verwendete Bilder, Lieder, Videos). Auf dem neuen Rechner entpacken und die Startdatei doppelklicken – beim ersten Start werden die Daten automatisch übernommen; dort schon vorhandene Daten werden vorher unter `backups` gesichert.
+**Schutz bei Updates:** Beim Start, alle 5 Minuten und beim Beenden spiegelt der Server die Daten nach `Quizshow-Sicherung` im Benutzerordner. Wird der Programmordner durch eine neue Version ersetzt und fehlt `data`, holt der Server die Daten beim nächsten Start automatisch von dort zurück. Daten aus dem früheren Ort `Quizshow-Daten` (Benutzerordner) werden beim ersten Start einmalig in den Programmordner geholt. Anderer Ort: Umgebungsvariable `QUIZ_DATA_DIR`.
 
 ## Starten
 

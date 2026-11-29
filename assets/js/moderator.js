@@ -1071,9 +1071,7 @@ function buildEditor() {
   return [
     h('div', { class: 'row', style: { justifyContent: 'space-between', marginBottom: '12px' } }, h('h2', { style: { margin: 0 } }, 'Show-Editor'),
       h('div', { class: 'row', style: { gap: '12px', alignItems: 'center' } }, saveIndicator(),
-        h('button', { class: 'btn ghost', onclick: runCheck, title: 'Prüft alle Spiele: leere Fragen, fehlende Lösungen, fehlende Videos, Bilder und Lieder' }, '✅ Generalprobe-Check'),
-        localServer ? null : h('a', { class: 'btn ghost', href: `/api/paket?token=${encodeURIComponent(token || '')}`, download: '',
-          title: 'Eine einzige ZIP mit Programm und allen Shows, Spielen, Bildern und Liedern – für einen anderen Rechner oder die Cloud' }, '📦 Komplettpaket herunterladen'))),
+        h('button', { class: 'btn ghost', onclick: runCheck, title: 'Prüft alle Spiele: leere Fragen, fehlende Lösungen, fehlende Videos, Bilder und Lieder' }, '✅ Generalprobe-Check')))),
     probeBar(),
     buildShows(),
     nav,
