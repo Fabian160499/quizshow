@@ -15,6 +15,8 @@ Grundlage ist der Masterprompt (Produktspezifikation, Version 1.0).
 
 Alle Daten (Shows, Spiele, Medien) liegen **außerhalb** des Programmordners im Benutzerordner unter `Quizshow-Daten` (Mac: `/Users/<Name>/Quizshow-Daten`). Ein Update – neuen Quizshow-Ordner entpacken, alten ersetzen – lässt die Daten deshalb unberührt. Bei jedem Start legt der Server unter `Quizshow-Daten/backups` eine Sicherung der Datenbank an (die letzten 14 bleiben). Ein alter Ordner `data` im Programmordner wird beim ersten Start einmalig dorthin kopiert. Anderer Ort: Umgebungsvariable `QUIZ_DATA_DIR`.
 
+**Auf einen anderen Rechner umziehen:** Im Editor oben „📦 Komplettpaket herunterladen“ klicken. Die ZIP enthält Programm und alle Daten (Shows, Spiele, verwendete Bilder, Lieder, Videos). Auf dem neuen Rechner entpacken und die Startdatei doppelklicken – beim ersten Start werden die Daten automatisch übernommen; dort schon vorhandene Daten werden vorher unter `backups` gesichert.
+
 ## Starten
 
 Voraussetzung: Node.js 20 oder neuer.
